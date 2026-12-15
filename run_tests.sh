@@ -20,7 +20,7 @@ skipped=$(git -C "$W" ls-files -v | awk '/^S /{print $2}')
 rebuild=$( (comm -12 <(sort <<<"$skipped") <(sort <<<"$changed"); grep -E '\.(so|a)$' <<<"$changed" || true) | sort -u | sed '/^$/d')
 if [ -n "$rebuild" ]; then
   echo "[run_tests:$TC] $REF changes native binaries; rebuilding for x86:" $rebuild >&2
-  in_head=$(while read -r f; do git -C "$W" cat-file -e "HEAD:$f" 2>/dev/null && echo "$f"; done <<<"$rebuild")
+  in_head=$(while read -r f; do git -C "$W" cat-file -e "HEAD:$f" 2>/dev/null && echo "$f" || true; done <<<"$rebuild")
   # shellcheck disable=SC2086
   [ -n "$in_head" ] && git -C "$W" update-index --no-skip-worktree $in_head && git -C "$W" checkout -q HEAD -- $in_head
 fi
